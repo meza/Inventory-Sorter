@@ -14,7 +14,7 @@ pluginManagement {
     }
 }
 plugins {
-    id("gg.meza.stonecraft") version "1.15.2"
+    id("gg.meza.stonecraft") version "1.15.3"
     id("dev.kikugie.stonecutter") version "0.9+"
 }
 
