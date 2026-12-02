@@ -32,7 +32,7 @@
     "@docusaurus/preset-classic": "3.10.2",
     "@docusaurus/tsconfig": "3.10.2",
     "@docusaurus/types": "3.10.2",
-    "@types/react": "19.3.1",
+    "@types/react": "19.3.2",
     "@types/react-dom": "19.3.0",
     "pnpm": "12.23.0",
     "typescript": "7.0.2"
