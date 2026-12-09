@@ -39,7 +39,7 @@ jobs:
           commit_message: 'fix(l10n): additional translations'
           pull_request_title: 'fix(l10n): additional translations'
           pull_request_base_branch_name: 'l10n-updates'
-
+          pull_request_reviewers: 'meza'
           pull_request_labels: 'l10n, translation'
         env:
           GITHUB_TOKEN: ${{ secrets.GH_TOKEN }}
