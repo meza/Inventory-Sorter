@@ -87,15 +87,19 @@ public class SortPriorityRulesEntry extends TooltipListEntry<List<SortPriorityRu
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, int index, int y, int x, int entryWidth, int entryHeight, int mouseX, int mouseY, boolean isHovered, float delta) {
-        super.extractRenderState(graphics, index, y, x, entryWidth, entryHeight, mouseX, mouseY, isHovered, delta);
+    //~ if < 26.4 'boolean isHovered)' -> 'int mouseX, int mouseY, boolean isHovered, float delta)'
+    public void extractRenderState(GuiGraphicsExtractor graphics, int index, int y, int x, int entryWidth, int entryHeight, boolean isHovered) {
+        //~ if < 26.4 'entryHeight, isHovered)' -> 'entryHeight, mouseX, mouseY, isHovered, delta)'
+        super.extractRenderState(graphics, index, y, x, entryWidth, entryHeight, isHovered);
 
         int rowY = y;
         for (int i = 0; i < this.rows.size(); i++) {
-            this.rows.get(i).extractRenderState(graphics, x, rowY, entryWidth, mouseX, mouseY, delta, this.isEditable(), this.isSelected, i);
+            //~ if < 26.4 'entryWidth, this.isEditable()' -> 'entryWidth, mouseX, mouseY, delta, this.isEditable()'
+            this.rows.get(i).extractRenderState(graphics, x, rowY, entryWidth, this.isEditable(), this.isSelected, i);
             rowY += ROW_HEIGHT;
         }
-        this.draftRow.extractRenderState(graphics, x, rowY, entryWidth, mouseX, mouseY, delta, this.isEditable(), this.isSelected, this.rows.size());
+        //~ if < 26.4 'entryWidth, this.isEditable()' -> 'entryWidth, mouseX, mouseY, delta, this.isEditable()'
+        this.draftRow.extractRenderState(graphics, x, rowY, entryWidth, this.isEditable(), this.isSelected, this.rows.size());
     }
 
     @Override
@@ -182,10 +186,13 @@ public class SortPriorityRulesEntry extends TooltipListEntry<List<SortPriorityRu
         private RuleRow(SortPriorityRuleSetting rule, boolean draft) {
             this.draft = draft;
             this.matchField = new EditBox(Minecraft.getInstance().font, 0, 0, 120, 18, SortPriorityRulesEntry.this.getFieldName()) {
-                public void extractWidgetRenderState(@NonNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
+                @Override
+                //~ if < 26.4 'graphics)' -> 'graphics, int mouseX, int mouseY, float delta)'
+                public void extractWidgetRenderState(@NonNull GuiGraphicsExtractor graphics) {
                     this.setFocused(SortPriorityRulesEntry.this.isSelected && SortPriorityRulesEntry.this.getFocused() == this);
                     this.setTextColor(validationError(this.getValue()).isPresent() ? ERROR_TEXT_COLOR : TEXT_COLOR);
-                    super.extractWidgetRenderState(graphics, mouseX, mouseY, delta);
+                    //~ if < 26.4 '(graphics)' -> '(graphics, mouseX, mouseY, delta)'
+                    super.extractWidgetRenderState(graphics);
                 }
             };
             this.matchField.setMaxLength(999999);
@@ -203,7 +210,8 @@ public class SortPriorityRulesEntry extends TooltipListEntry<List<SortPriorityRu
             this.addButton = Button.builder(Component.translatable("inventorysorter.config.sortPriorityRules.add"), button -> SortPriorityRulesEntry.this.addDraft()).bounds(0, 0, ADD_BUTTON_WIDTH, 20).build();
         }
 
-        private void extractRenderState(GuiGraphicsExtractor graphics, int x, int y, int entryWidth, int mouseX, int mouseY, float delta, boolean editable, boolean selected, int rowIndex) {
+        //~ if < 26.4 'entryWidth, boolean editable' -> 'entryWidth, int mouseX, int mouseY, float delta, boolean editable'
+        private void extractRenderState(GuiGraphicsExtractor graphics, int x, int y, int entryWidth, boolean editable, boolean selected, int rowIndex) {
             int controlsWidth = this.draft
                     ? POSITION_WIDTH + ADD_BUTTON_WIDTH + 2 * GAP
                     : POSITION_WIDTH + 3 * SMALL_BUTTON_WIDTH + 4 * GAP;
@@ -227,7 +235,8 @@ public class SortPriorityRulesEntry extends TooltipListEntry<List<SortPriorityRu
                 this.addButton.setX(controlX);
                 this.addButton.setY(y);
                 this.addButton.active = editable && validationError(this.matchField.getValue()).isEmpty() && !this.matchField.getValue().isBlank();
-                this.addButton.extractRenderState(graphics, mouseX, mouseY, delta);
+                //~ if < 26.4 '(graphics)' -> '(graphics, mouseX, mouseY, delta)'
+                this.addButton.extractRenderState(graphics);
             } else {
                 this.upButton.setX(controlX);
                 this.upButton.setY(y);
@@ -243,13 +252,18 @@ public class SortPriorityRulesEntry extends TooltipListEntry<List<SortPriorityRu
                 this.deleteButton.setY(y);
                 this.deleteButton.active = editable;
 
-                this.upButton.extractRenderState(graphics, mouseX, mouseY, delta);
-                this.downButton.extractRenderState(graphics, mouseX, mouseY, delta);
-                this.deleteButton.extractRenderState(graphics, mouseX, mouseY, delta);
+                //~ if < 26.4 '(graphics)' -> '(graphics, mouseX, mouseY, delta)'
+                this.upButton.extractRenderState(graphics);
+                //~ if < 26.4 '(graphics)' -> '(graphics, mouseX, mouseY, delta)'
+                this.downButton.extractRenderState(graphics);
+                //~ if < 26.4 '(graphics)' -> '(graphics, mouseX, mouseY, delta)'
+                this.deleteButton.extractRenderState(graphics);
             }
 
-            this.positionButton.extractRenderState(graphics, mouseX, mouseY, delta);
-            this.matchField.extractRenderState(graphics, mouseX, mouseY, delta);
+            //~ if < 26.4 '(graphics)' -> '(graphics, mouseX, mouseY, delta)'
+            this.positionButton.extractRenderState(graphics);
+            //~ if < 26.4 '(graphics)' -> '(graphics, mouseX, mouseY, delta)'
+            this.matchField.extractRenderState(graphics);
         }
 
         private List<AbstractWidget> widgets() {

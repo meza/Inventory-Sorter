@@ -14,6 +14,7 @@ permissions:
 
 env:
   TYPE: ${{ endsWith(github.ref_name, 'main') && 'release' || (endsWith(github.ref_name, 'beta') && 'beta' || 'dev') }}
+  NPM_CONFIG_CACHE: /cache/npm
 
 concurrency:
   group:  ${{ github.workflow }}-${{ github.head_ref || github.ref_name }}
@@ -22,50 +23,79 @@ concurrency:
 jobs:
   build:
     name: build
-    runs-on: ubuntu-latest
+    runs-on: meza-ubuntu-slim
     env:
       HAS_SECRETS: ${{ secrets.DISCORD_WEBHOOK != '' }}
     steps:
       - name: "⬇️ Checkout"
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - name: "☕ Setup Jdk 25"
-        uses: actions/setup-java@v4
+      - name: Detect documentation changes
+        uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
+        id: changes
+        with:
+          base: ${{ github.event_name == 'push' && github.ref || '' }}
+          ref: ${{ github.sha }}
+          filters: |
+            docs:
+              - 'docs/**'
+            mod:
+              - 'gradle/**'
+              - 'scripts/**'
+              - 'src/**'
+              - 'versions/**'
+              - '**/*.kts'
+              - '**/*.properties'
+              - 'gradlew'
+              - 'gradlew.bat'
+              - '.releaserc.json'
+
+      - name: "☕ Setup Jdk"
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        if: steps.changes.outputs.mod == 'true'
         with:
           cache: 'gradle'
           cache-dependency-path: |
             versions/*.properties
             *.properties
             *.gradle.kts
-          java-version: 25
+          java-version: |
+            17
+            21
+            25
           check-latest: true
           distribution: 'temurin'
+          cache-path: /cache/Minecraft/InventorySorter
 
       - name: "Patch completed languages"
-        if: env.HAS_SECRETS == 'true'
+        if: env.HAS_SECRETS == 'true' && steps.changes.outputs.mod == 'true'
         run: ./scripts/patch-completed-langs.sh
         env:
           CROWDIN_PROJECT_ID: ${{ secrets.CROWDIN_PROJECT_ID }}
           CROWDIN_PERSONAL_TOKEN: ${{ secrets.CROWDIN_PERSONAL_TOKEN }}
 
       - name: "🛂 Setup Gradle"
-        uses: gradle/actions/setup-gradle@v6
+        if: steps.changes.outputs.mod == 'true'
+        uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
         with:
           validate-wrappers: true
           cache-provider: basic
 
       - name: "🔓 Adjust the release permissions"
+        if: steps.changes.outputs.mod == 'true'
         run: chmod a+x ./scripts/release.sh && chmod +x ./gradlew
 
       - name: Use Node.js
-        uses: actions/setup-node@v6.4.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 25
 
       - name: "🧵 Install semantic release"
+        if: steps.changes.outputs.mod == 'true'
         run: npm i --location=global @meza/mezas-conventional-changelog semantic-release semantic-release-discord-notifier conventional-changelog-conventionalcommits @semantic-release/github @semantic-release/changelog @semantic-release/exec semantic-release-export-data semantic-release-discord
 
       - name: "🔢 Determine version"
+        if: steps.changes.outputs.mod == 'true'
         run: npx semantic-release --dry-run
         id: get-next-version
         env:
@@ -73,15 +103,17 @@ jobs:
           DISCORD_WEBHOOK: ${{ secrets.DISCORD_WEBHOOK }}
 
       - name: "ℹ️ Needs Release?"
+        if: steps.changes.outputs.mod == 'true'
         run: echo "Needs release published? ${{ steps.get-next-version.outputs.new-release-published == 'true' }}"
 
       - name: "🔨 Data Gen"
+        if: steps.changes.outputs.mod == 'true'
         run: |
           chmod +x ./scripts/datagen.sh
           ./scripts/datagen.sh
 
       - name: "🏗️ Build & Release to GitHub"
-        if: ${{ steps.get-next-version.outputs.new-release-published == 'true' && env.HAS_SECRETS == 'true' }}
+        if: ${{ steps.get-next-version.outputs.new-release-published == 'true' && env.HAS_SECRETS == 'true' && steps.changes.outputs.mod == 'true' }}
         env:
           GH_TOKEN: ${{ github.token }}
           DO_PUBLISH: steps.get-next-version.outputs.new-release-published
@@ -94,14 +126,38 @@ jobs:
         run: npx semantic-release
 
       - name: "🧪 Run Dev Build"
-        if: ${{ steps.get-next-version.outputs.new-release-published != 'true' }}
+        if: ${{ steps.get-next-version.outputs.new-release-published != 'true' && steps.changes.outputs.mod == 'true' }}
         run: ./gradlew chiseledGameTest chiseledBuildAndCollect --stacktrace
 
       - name: "🕵️‍♂️ Collect jars"
-        uses: actions/upload-artifact@v4
+        if: steps.changes.outputs.mod == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: Artifacts
           path: |
             build/libs/*.jar
             build/reports/**/*
 
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        if: steps.changes.outputs.docs == 'true'
+        name: Install pnpm
+        id: pnpm-install
+        with:
+          version: latest
+          run_install: false
+
+      - name: Use Node.js 25
+        if: steps.changes.outputs.docs == 'true'
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 25
+
+      - name: "📚 Build documentation"
+        if: steps.changes.outputs.docs == 'true'
+        working-directory: ./docs
+        env:
+          ALGOLIA_API_KEY: ${{ secrets.ALGOLIA_API_KEY }}
+          ALGOLIA_APP_ID: ${{ secrets.ALGOLIA_APP_ID }}
+        run: |
+          pnpm install --frozen-lockfile && \
+          pnpm run build

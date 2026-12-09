@@ -1,17 +1,8 @@
 name: Crowdin Download
 
-permissions:
-  issues: write
-  checks: write
-  contents: write
-  pull-requests: write
+permissions: {}
 
 on:
-  push:
-    branches:
-      - dev
-    paths:
-      - "src/main/resources/assets/inventorysorter/lang/en_us.json"
   schedule:
     - cron: '0 */12 * * *' # Every 12 hours
   workflow_dispatch:
@@ -22,31 +13,41 @@ concurrency:
 
 jobs:
   crowdin:
-    runs-on: ubuntu-latest
+    runs-on: meza-ubuntu-latest
     steps:
+      - name: Create translation app token
+        id: translation-token
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ vars.MEZA_TRANSLATIONS_APP_CLIENT_ID }}
+          private-key: ${{ secrets.MEZA_TRANSLATIONS_APP_PRIVATE_KEY }}
+          permission-contents: write
+          permission-pull-requests: write
+
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
-          ref: 'dev'
+          ref: 'l10n-updates'
+          token: ${{ steps.translation-token.outputs.token }}
 
       - name: Synchronize with Crowdin
-        uses: crowdin/github-action@v2
+        uses: crowdin/github-action@c056ce8775da27bb0648edc1b2164349b2a25cc0 # v3.6.1
         with:
           upload_sources: false
           upload_translations: false
           download_translations: true
           localization_branch_name: l10n
           skip_ref_checkout: true
-
+          auto_approve_imported: true
           create_pull_request: true
           skip_untranslated_strings: true
           commit_message: 'fix(l10n): additional translations'
           pull_request_title: 'fix(l10n): additional translations'
-          pull_request_base_branch_name: 'dev'
-
+          pull_request_base_branch_name: 'l10n-updates'
+          pull_request_reviewers: 'meza'
           pull_request_labels: 'l10n, translation'
         env:
-          GITHUB_TOKEN: ${{ secrets.GH_TOKEN }}
+          GITHUB_TOKEN: ${{ steps.translation-token.outputs.token }}
           CROWDIN_PROJECT_ID: ${{ secrets.CROWDIN_PROJECT_ID }}
           CROWDIN_PERSONAL_TOKEN: ${{ secrets.CROWDIN_PERSONAL_TOKEN }}

@@ -30,6 +30,13 @@ stonecutter {
         replace("eu.pb4.trinkets.impl.slots.SlotTypeImpl", "eu.pb4.trinkets.impl.SlotTypeImpl")
         replace("eu.pb4.trinkets.impl.slots.TrinketSlot", "eu.pb4.trinkets.impl.TrinketSlot")
     }
+
+    replacements.string(stonecutter.current.parsed < "26.4") {
+        replace("net.minecraft.commands.arguments.IntegerArgument", "com.mojang.brigadier.arguments.IntegerArgumentType")
+        replace("net.minecraft.commands.arguments.StringArgument", "com.mojang.brigadier.arguments.StringArgumentType")
+        replace("IntegerArgument.", "IntegerArgumentType.")
+        replace("StringArgument.", "StringArgumentType.")
+    }
 }
 
 modSettings {

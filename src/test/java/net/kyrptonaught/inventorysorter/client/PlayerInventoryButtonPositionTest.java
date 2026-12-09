@@ -17,11 +17,11 @@ public class PlayerInventoryButtonPositionTest {
     void vanillaChestButtonUsesStorageHeaderRatherThanOtherInventoriesOrEquipment() {
         Inventory inventory = new Inventory(null, new EntityEquipment());
         TestMenu menu = new TestMenu();
-        menu.add(new Slot(new SimpleContainer(27), 9, 152, 18));
-        menu.add(new Slot(inventory, 0, 8, 142));
-        menu.add(new Slot(inventory, 36, 8, 8));
-        menu.add(new Slot(inventory, 35, 152, 121));
-        menu.add(new Slot(inventory, 9, 8, 85));
+        menu.add(new TestSlot(new SimpleContainer(27), 9, 152, 18));
+        menu.add(new TestSlot(inventory, 0, 8, 142));
+        menu.add(new TestSlot(inventory, 36, 8, 8));
+        menu.add(new TestSlot(inventory, 35, 152, 121));
+        menu.add(new TestSlot(inventory, 9, 8, 85));
 
         Assertions.assertEquals(73, PlayerInventoryButtonPosition.headerY(menu, inventory, null).orElseThrow());
     }
@@ -30,11 +30,11 @@ public class PlayerInventoryButtonPositionTest {
     void expandedChestButtonUsesTopRowEvenWhenExtraSlotsAreAppendedOutOfOrder() {
         Inventory inventory = expandedInventory();
         TestMenu menu = new TestMenu();
-        menu.add(new Slot(inventory, 9, 8, 85));
-        menu.add(new Slot(inventory, 35, 152, 121));
-        menu.add(new Slot(inventory, 63, 8, 8));
-        menu.add(new Slot(inventory, 0, 8, 196));
-        menu.add(new Slot(inventory, 62, 152, 175));
+        menu.add(new TestSlot(inventory, 9, 8, 85));
+        menu.add(new TestSlot(inventory, 35, 152, 121));
+        menu.add(new TestSlot(inventory, 63, 8, 8));
+        menu.add(new TestSlot(inventory, 0, 8, 196));
+        menu.add(new TestSlot(inventory, 62, 152, 175));
 
         Assertions.assertEquals(73, PlayerInventoryButtonPosition.headerY(menu, inventory, null).orElseThrow());
     }
@@ -43,8 +43,8 @@ public class PlayerInventoryButtonPositionTest {
     void expandedStorageCanStartWithAnAdditionalSlotBeforeTheVanillaRows() {
         Inventory inventory = expandedInventory();
         TestMenu menu = new TestMenu();
-        menu.add(new Slot(inventory, 9, 8, 139));
-        menu.add(new Slot(inventory, 36, 8, 85));
+        menu.add(new TestSlot(inventory, 9, 8, 139));
+        menu.add(new TestSlot(inventory, 36, 8, 85));
 
         Assertions.assertEquals(73, PlayerInventoryButtonPosition.headerY(menu, inventory, null).orElseThrow());
     }
@@ -53,9 +53,9 @@ public class PlayerInventoryButtonPositionTest {
     void playerOnlyInventoryButtonUsesTheStorageHeader() {
         Inventory inventory = expandedInventory();
         TestMenu menu = new TestMenu();
-        menu.add(new Slot(inventory, 63, 8, 8));
-        menu.add(new Slot(inventory, 9, 8, 84));
-        menu.add(new Slot(inventory, 62, 152, 174));
+        menu.add(new TestSlot(inventory, 63, 8, 8));
+        menu.add(new TestSlot(inventory, 9, 8, 84));
+        menu.add(new TestSlot(inventory, 62, 152, 174));
 
         Assertions.assertEquals(72, PlayerInventoryButtonPosition.headerY(menu, inventory, null).orElseThrow());
     }
@@ -64,21 +64,21 @@ public class PlayerInventoryButtonPositionTest {
     void creativeWrappersUseBackingInventoryIndicesButDisplayedCoordinates() {
         Inventory inventory = expandedInventory();
         TestMenu backingMenu = new TestMenu();
-        backingMenu.add(new Slot(new SimpleContainer(1), 0, 0, 0));
-        backingMenu.add(new Slot(inventory, 63, 8, 8));
-        backingMenu.add(new Slot(inventory, 9, 8, 84));
-        backingMenu.add(new Slot(inventory, 62, 152, 174));
-        backingMenu.add(new Slot(inventory, 0, 8, 196));
-        backingMenu.add(new Slot(inventory, 67, 77, 62));
+        backingMenu.add(new TestSlot(new SimpleContainer(1), 0, 0, 0));
+        backingMenu.add(new TestSlot(inventory, 63, 8, 8));
+        backingMenu.add(new TestSlot(inventory, 9, 8, 84));
+        backingMenu.add(new TestSlot(inventory, 62, 152, 174));
+        backingMenu.add(new TestSlot(inventory, 0, 8, 196));
+        backingMenu.add(new TestSlot(inventory, 67, 77, 62));
         TestMenu displayedMenu = new TestMenu();
-        displayedMenu.add(new Slot(inventory, 0, 0, 0));
-        displayedMenu.add(new Slot(inventory, 1, 54, 6));
-        displayedMenu.add(new Slot(inventory, 2, 9, 54));
-        displayedMenu.add(new Slot(inventory, 3, 153, 144));
-        displayedMenu.add(new Slot(inventory, 4, 9, 166));
-        displayedMenu.add(new Slot(inventory, 5, 35, 35));
-        displayedMenu.add(new Slot(inventory, -1, 0, 0));
-        displayedMenu.add(new Slot(inventory, 99, 0, 0));
+        displayedMenu.add(new TestSlot(inventory, 0, 0, 0));
+        displayedMenu.add(new TestSlot(inventory, 1, 54, 6));
+        displayedMenu.add(new TestSlot(inventory, 2, 9, 54));
+        displayedMenu.add(new TestSlot(inventory, 3, 153, 144));
+        displayedMenu.add(new TestSlot(inventory, 4, 9, 166));
+        displayedMenu.add(new TestSlot(inventory, 5, 35, 35));
+        displayedMenu.add(new TestSlot(inventory, -1, 0, 0));
+        displayedMenu.add(new TestSlot(inventory, 99, 0, 0));
 
         Assertions.assertEquals(42, PlayerInventoryButtonPosition.headerY(displayedMenu, inventory, backingMenu).orElseThrow());
     }
@@ -88,9 +88,9 @@ public class PlayerInventoryButtonPositionTest {
         Inventory inventory = new Inventory(null, new EntityEquipment());
         TestMenu menu = new TestMenu();
         Assertions.assertTrue(PlayerInventoryButtonPosition.headerY(menu, inventory, null).isEmpty());
-        menu.add(new Slot(inventory, 0, 8, 142));
-        menu.add(new Slot(inventory, 40, 77, 62));
-        menu.add(new Slot(inventory, -1, 0, 0));
+        menu.add(new TestSlot(inventory, 0, 8, 142));
+        menu.add(new TestSlot(inventory, 40, 77, 62));
+        menu.add(new TestSlot(inventory, -1, 0, 0));
         Assertions.assertTrue(PlayerInventoryButtonPosition.headerY(menu, inventory, null).isEmpty());
     }
 
@@ -98,19 +98,19 @@ public class PlayerInventoryButtonPositionTest {
     void inactiveAndFakeSlotsDoNotAnchorTheButton() {
         Inventory inventory = new Inventory(null, new EntityEquipment());
         TestMenu menu = new TestMenu();
-        menu.add(new Slot(inventory, 9, 8, 1) {
+        menu.add(new TestSlot(inventory, 9, 8, 1) {
             @Override
             public boolean isActive() {
                 return false;
             }
         });
-        menu.add(new Slot(inventory, 10, 26, 2) {
+        menu.add(new TestSlot(inventory, 10, 26, 2) {
             @Override
             public boolean isFake() {
                 return true;
             }
         });
-        menu.add(new Slot(inventory, 11, 44, 84));
+        menu.add(new TestSlot(inventory, 11, 44, 84));
 
         Assertions.assertEquals(72, PlayerInventoryButtonPosition.headerY(menu, inventory, null).orElseThrow());
     }
