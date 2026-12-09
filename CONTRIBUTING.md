@@ -84,6 +84,10 @@ If a line cannot be covered cleanly without harming the design, document the rea
 
 Do not run traditional gradle compile tasks. The project uses a custom build process that includes additional steps beyond compilation. Running standard compile tasks may lead to incomplete builds and test failures.
 
+## How to review code
+
+Start with the [code review guides](docs/reviewing-code/README.md).
+
 ## Documentation
 
 - For the project, look in the docs folder.

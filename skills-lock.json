@@ -1,0 +1,47 @@
+{
+  "skills": {
+    "addressing-code-review-findings": {
+      "commit": "6ea37be61d45bc1a3a97903be1ca2ce213affded",
+      "computedHash": "aa06d2e5aa5fac3cf77d96254a97cd2564707998c5ef14f03425a3badbde4b53",
+      "skillPath": "skills/addressing-code-review-findings/SKILL.md",
+      "source": "meza/skills",
+      "sourceType": "github"
+    },
+    "clean-code": {
+      "commit": "6ea37be61d45bc1a3a97903be1ca2ce213affded",
+      "computedHash": "57cd79ec3c4f4372cba3c73ebcac1732c6b87864b227871c6dd22541b725f74d",
+      "skillPath": "skills/clean-code/SKILL.md",
+      "source": "meza/skills",
+      "sourceType": "github"
+    },
+    "conventional-commit-message": {
+      "commit": "6ea37be61d45bc1a3a97903be1ca2ce213affded",
+      "computedHash": "efa7ec5d39908f9cc3b8c3212b983d7e8cc02bdd6efaa8e40d84cc6973d6233d",
+      "skillPath": "skills/conventional-commit-message/SKILL.md",
+      "source": "meza/skills",
+      "sourceType": "github"
+    },
+    "fixing-linter-violations": {
+      "commit": "6ea37be61d45bc1a3a97903be1ca2ce213affded",
+      "computedHash": "f0b89ba705a118d165e9d51f7bf06bb589bf5604154111b7fedf6036a98834af",
+      "skillPath": "skills/fixing-linter-violations/SKILL.md",
+      "source": "meza/skills",
+      "sourceType": "github"
+    },
+    "minecraft-stonecutter": {
+      "commit": "0e4715c44bc856483eaa91e15061e4029e46edde",
+      "computedHash": "eecbdfdf9fe5f807303f1b8b93b1b7484d0721c33ac76bd13f74b1bc8813410b",
+      "skillPath": "skills/minecraft-stonecutter/SKILL.md",
+      "source": "meza/skills",
+      "sourceType": "github"
+    },
+    "paved-road": {
+      "commit": "6ea37be61d45bc1a3a97903be1ca2ce213affded",
+      "computedHash": "ff0a1231845abf4cf24e9ac1f549bc130894ef280b016abd00768209c5aca168",
+      "skillPath": "skills/paved-road/SKILL.md",
+      "source": "meza/skills",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}
