@@ -1,0 +1,38 @@
+name: Release translations
+
+on:
+  schedule:
+    - cron: '15 9 * * 5'
+      timezone: Europe/London
+
+permissions: {}
+
+jobs:
+  release:
+    runs-on: meza-ubuntu-slim
+    steps:
+      - name: Create translation app token
+        id: translation-token
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ vars.MEZA_TRANSLATIONS_APP_CLIENT_ID }}
+          private-key: ${{ secrets.MEZA_TRANSLATIONS_APP_PRIVATE_KEY }}
+          permission-contents: write
+          permission-pull-requests: write
+
+      - name: Open the weekly translation PR and enable squash auto-merge
+        env:
+          GH_TOKEN: ${{ steps.translation-token.outputs.token }}
+        run: |
+          repo="repos/$GITHUB_REPOSITORY"
+          changed_files=$(gh api "$repo/compare/main...l10n-updates?per_page=1" --jq '.files | length')
+          if [[ "$changed_files" == 0 ]]; then
+            echo 'No pending translations.'
+            exit 0
+          fi
+
+          pr_number=$(gh api "$repo/pulls" -f base=main -f head=l10n-updates \
+            -f title='fix(l10n): additional translations' \
+            -f body='Weekly Crowdin translation updates.' --jq '.number')
+          gh api "$repo/pulls/$pr_number/requested_reviewers" -f 'reviewers[]=meza' --silent
+          gh pr merge "$pr_number" --repo "$GITHUB_REPOSITORY" --auto --squash
