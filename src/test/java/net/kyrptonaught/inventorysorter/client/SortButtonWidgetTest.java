@@ -14,7 +14,7 @@ public class SortButtonWidgetTest {
     @Test
     void scrollIfHoveredIgnoresHiddenButton() {
         RecordingSortButtonWidget button = new RecordingSortButtonWidget(true, true);
-        button.visible = false;
+        button.setVisible(false);
 
         Assertions.assertFalse(SortButtonWidget.scrollIfHovered(button, 1, 2, 3, 4));
         Assertions.assertFalse(button.scrolled);

@@ -15,7 +15,9 @@ import net.kyrptonaught.inventorysorter.client.SortButtonWidget;
 import net.kyrptonaught.inventorysorter.client.SortableContainerScreen;
 import net.kyrptonaught.inventorysorter.client.platform.ClientPlatformServices;
 import net.kyrptonaught.inventorysorter.client.sort.ClientSorts;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+//? if >= 26.4 {
+import net.minecraft.client.gui.components.inventory.SlotWidget;
+//?}
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
@@ -54,8 +56,13 @@ public abstract class MixinContainerScreen extends Screen implements SortableCon
     @Shadow
     protected int topPos;
 
+    //? if >= 26.4 {
     @Shadow
+    protected abstract SlotWidget getHoveredSlot();
+    //?} else {
+    /*@Shadow
     protected Slot hoveredSlot;
+    *///?}
 
     @Unique
     private SortButtonWidget invsort$SortBtn;
@@ -76,7 +83,7 @@ public abstract class MixinContainerScreen extends Screen implements SortableCon
             boolean playerOnly = !SortabilityPolicy.canSortInventory(minecraft.player);
             if (playerOnly) {
                 invsort$PlayerSortBtn = new SortButtonWidget(ButtonType.PLAYER, this.leftPos + this.imageWidth - 20, this.topPos + getMiddleHeight(), SortTarget.PLAYER_INVENTORY);
-                invsort$PlayerSortBtn.visible = compatibility.shouldShowSortButton(InventoryScreenId.PLAYER_INVENTORY.value());
+                invsort$PlayerSortBtn.setVisible(compatibility.shouldShowSortButton(InventoryScreenId.PLAYER_INVENTORY.value()));
                 this.addRenderableWidget(invsort$PlayerSortBtn);
             } else {
                 invsort$SortBtn = new SortButtonWidget(ButtonType.INVENTORY, this.leftPos + this.imageWidth - 20, this.topPos + 6, SortTarget.CONTAINER);
@@ -84,7 +91,7 @@ public abstract class MixinContainerScreen extends Screen implements SortableCon
 
                 if (getConfig().separateButton) { // If separate button is enabled, add a player inventory sort button
                     invsort$PlayerSortBtn = new SortButtonWidget(ButtonType.PLAYER, invsort$SortBtn.getX(), this.topPos + getMiddleHeight(), SortTarget.PLAYER_INVENTORY);
-                    invsort$PlayerSortBtn.visible = compatibility.shouldShowSortButton(InventoryScreenId.PLAYER_INVENTORY.value());
+                    invsort$PlayerSortBtn.setVisible(compatibility.shouldShowSortButton(InventoryScreenId.PLAYER_INVENTORY.value()));
                     this.addRenderableWidget(invsort$PlayerSortBtn);
                 }
             }
@@ -119,15 +126,21 @@ public abstract class MixinContainerScreen extends Screen implements SortableCon
         }
     }
 
-    @Inject(method = "mouseScrolled", at = @At("TAIL"), cancellable = true)
+    //? if >= 26.4 {
+    @Override
+    public boolean mouseScrolled(double mouseX, double mouseY, double horizontalAmount, double verticalAmount) {
+        invsort$updateButtonPositions();
+        return super.mouseScrolled(mouseX, mouseY, horizontalAmount, verticalAmount)
+                || invsort$scrollButtons(mouseX, mouseY, horizontalAmount, verticalAmount);
+    }
+    //?} else {
+    /*@Inject(method = "mouseScrolled", at = @At("TAIL"), cancellable = true)
     private void invsort$mouseScrolled(double mouseX, double mouseY, double verticalAmount, double horizontalAmount, CallbackInfoReturnable<Boolean> callbackInfoReturnable) {
         if (callbackInfoReturnable.getReturnValue()) {
             return;
         }
 
-        boolean inventoryButtonScrolled = SortButtonWidget.scrollIfHovered(invsort$SortBtn, mouseX, mouseY, verticalAmount, horizontalAmount);
-        boolean playerButtonScrolled = SortButtonWidget.scrollIfHovered(invsort$PlayerSortBtn, mouseX, mouseY, verticalAmount, horizontalAmount);
-        if (inventoryButtonScrolled || playerButtonScrolled) {
+        if (invsort$scrollButtons(mouseX, mouseY, verticalAmount, horizontalAmount)) {
             callbackInfoReturnable.setReturnValue(true);
         }
     }
@@ -135,6 +148,14 @@ public abstract class MixinContainerScreen extends Screen implements SortableCon
     @Inject(method = "mouseScrolled", at = @At("HEAD"))
     private void invsort$updateButtonsBeforeScroll(double mouseX, double mouseY, double verticalAmount, double horizontalAmount, CallbackInfoReturnable<Boolean> ci) {
         invsort$updateButtonPositions();
+    }
+    *///?}
+
+    @Unique
+    private boolean invsort$scrollButtons(double mouseX, double mouseY, double horizontalAmount, double verticalAmount) {
+        boolean inventoryButtonScrolled = SortButtonWidget.scrollIfHovered(invsort$SortBtn, mouseX, mouseY, horizontalAmount, verticalAmount);
+        boolean playerButtonScrolled = SortButtonWidget.scrollIfHovered(invsort$PlayerSortBtn, mouseX, mouseY, horizontalAmount, verticalAmount);
+        return inventoryButtonScrolled || playerButtonScrolled;
     }
 
     @Unique
@@ -153,20 +174,28 @@ public abstract class MixinContainerScreen extends Screen implements SortableCon
     private void sortInventory(CallbackInfoReturnable<Boolean> callbackInfoReturnable) {
         SortTarget target = SortabilityPolicy.canSortInventory(minecraft.player) ? SortTarget.CONTAINER : SortTarget.PLAYER_INVENTORY;
         if (target == SortTarget.CONTAINER && getConfig().sortHighlightedItem) {
-            if (hoveredSlot != null)
-                target = hoveredSlot.container instanceof Inventory ? SortTarget.PLAYER_INVENTORY : SortTarget.CONTAINER;
+            //? if >= 26.4 {
+            SlotWidget hovered = getHoveredSlot();
+            Slot slot = hovered == null ? null : hovered.slot();
+            //?} else {
+            /*Slot slot = hoveredSlot;
+            *///?}
+            if (slot != null && slot.container instanceof Inventory) {
+                target = SortTarget.PLAYER_INVENTORY;
+            }
         }
         ClientSorts.requestCurrentScreenSort(target);
         callbackInfoReturnable.setReturnValue(true);
     }
 
-    @Inject(method = "extractContents", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/screens/Screen;extractRenderState(Lnet/minecraft/client/gui/GuiGraphicsExtractor;IIF)V"))
-    private void invsort$updateButtonsBeforeExtraction(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta, CallbackInfo ci) {
+    //~ if < 26.4 'GuiGraphicsExtractor;)V' -> 'GuiGraphicsExtractor;IIF)V'
+    @Inject(method = "extractContents", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/screens/Screen;extractRenderState(Lnet/minecraft/client/gui/GuiGraphicsExtractor;)V"))
+    private void invsort$updateButtonsBeforeExtraction(CallbackInfo ci) {
         invsort$updateButtonPositions();
     }
 
     @Inject(method = "extractRenderState", at = @At("TAIL"))
-    private void invsort$extractRenderState(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta, CallbackInfo ci) {
+    private void invsort$extractRenderState(CallbackInfo ci) {
         invsort$updateButtonVisibility();
     }
 
@@ -180,14 +209,14 @@ public abstract class MixinContainerScreen extends Screen implements SortableCon
         boolean containerShouldShow = screenId != null && compatibility.shouldShowSortButton(screenId.value());
 
         if (invsort$SortBtn != null) {
-            invsort$SortBtn.visible = containerShouldShow;
+            invsort$SortBtn.setVisible(containerShouldShow);
         }
 
         if (invsort$PlayerSortBtn != null) {
-            invsort$PlayerSortBtn.visible = (screenId == null || containerShouldShow)
+            invsort$PlayerSortBtn.setVisible((screenId == null || containerShouldShow)
                     && getConfig().allowPlayerInventorySorting
                     && invsort$playerInventoryHeaderY().isPresent()
-                    && compatibility.shouldShowSortButton(InventoryScreenId.PLAYER_INVENTORY.value());
+                    && compatibility.shouldShowSortButton(InventoryScreenId.PLAYER_INVENTORY.value()));
         }
 
         if (screenId == null) {

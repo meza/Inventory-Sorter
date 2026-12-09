@@ -48,6 +48,7 @@ public final class NeoForgeGameTests {
 
             test("priority/server_sort_uses_player_priority_rules", SORT_PRIORITY_RULE_TESTS::testServerSortUsesPlayerPriorityRules),
             test("priority/sort_command_uses_stored_player_priority_rules", SORT_PRIORITY_RULE_TESTS::testSortCommandUsesStoredPlayerPriorityRules),
+            test("priority/shulker_priority_sorts_named_boxes_before_unnamed_boxes_and_other_items", SORT_PRIORITY_RULE_TESTS::testShulkerPrioritySortsNamedBoxesBeforeUnnamedBoxesAndOtherItems),
             test("priority/priority_rules_stay_scoped_to_the_player_settings", SORT_PRIORITY_RULE_TESTS::testPriorityRulesStayScopedToThePlayerSettings),
             test("priority/priority_commands_change_chest_sort_order_on_the_fly", SORT_PRIORITY_RULE_TESTS::testPriorityCommandsChangeChestSortOrderOnTheFly),
             test("priority/priority_set_command_changes_existing_rule_before_sorting_chest", SORT_PRIORITY_RULE_TESTS::testPrioritySetCommandChangesExistingRuleBeforeSortingChest),

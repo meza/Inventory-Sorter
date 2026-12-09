@@ -1,8 +1,8 @@
 package net.kyrptonaught.inventorysorter.commands;
 
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.IntegerArgumentType;
-import com.mojang.brigadier.arguments.StringArgumentType;
+import com.mojang.brigadier.StringReader;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.tree.ArgumentCommandNode;
 import com.mojang.brigadier.tree.CommandNode;
 import net.kyrptonaught.inventorysorter.sort.SortPriorityPosition;
@@ -11,7 +11,21 @@ import net.minecraft.SharedConstants;
 import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
-import net.minecraft.core.RegistryAccess;
+//? if >= 26.4 {
+import net.minecraft.commands.CommandSource;
+import net.minecraft.commands.arguments.SerializableArgument;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.permissions.LevelBasedPermissionSet;
+//? if neoforge {
+/*import net.minecraft.resources.Identifier;
+import net.minecraft.server.permissions.Permission;
+*///?}
+import net.minecraft.world.phys.Vec2;
+import net.minecraft.world.phys.Vec3;
+//?}
+//? if < 26.4 {
+/*import net.minecraft.core.RegistryAccess;
+*///?}
 import net.minecraft.server.Bootstrap;
 import net.minecraft.world.flag.FeatureFlags;
 import org.junit.jupiter.api.Assertions;
@@ -113,7 +127,7 @@ public class CommandRegistryTest {
     }
 
     @Test
-    public void priorityAddAndSetUseLowercasePositionsAndGreedyMatchExpressions() {
+    public void priorityAddAndSetUseLowercasePositionsAndGreedyMatchExpressions() throws CommandSyntaxException {
         CommandNode<CommandSourceStack> priority = registeredInvsortCommand(Commands.CommandSelection.INTEGRATED)
                 .getChild("priority");
 
@@ -125,29 +139,23 @@ public class CommandRegistryTest {
         CommandNode<CommandSourceStack> addMatch = priority.getChild("add")
                 .getChild("first")
                 .getChild("match");
-        Assertions.assertInstanceOf(ArgumentCommandNode.class, addMatch);
-        StringArgumentType addArgumentType = (StringArgumentType) ((ArgumentCommandNode<?, ?>) addMatch).getType();
-        Assertions.assertEquals(StringArgumentType.StringType.GREEDY_PHRASE, addArgumentType.getType());
+        Assertions.assertEquals("minecraft:stone | minecraft:granite", parseArgument(addMatch, "minecraft:stone | minecraft:granite"));
         assertExecutable(addMatch);
 
         CommandNode<CommandSourceStack> setIndex = priority.getChild("set").getChild("index");
-        Assertions.assertInstanceOf(ArgumentCommandNode.class, setIndex);
-        IntegerArgumentType setIndexType = (IntegerArgumentType) ((ArgumentCommandNode<?, ?>) setIndex).getType();
-        Assertions.assertEquals(1, setIndexType.getMinimum());
+        assertOneBasedIndex(setIndex);
         assertExecutable(setIndex.getChild("last"));
         assertExecutable(setIndex.getChild("last").getChild("match"));
     }
 
     @Test
-    public void priorityMoveUsesOneBasedIndexAndDirectionLiterals() {
+    public void priorityMoveUsesOneBasedIndexAndDirectionLiterals() throws CommandSyntaxException {
         CommandNode<CommandSourceStack> moveIndex = registeredInvsortCommand(Commands.CommandSelection.INTEGRATED)
                 .getChild("priority")
                 .getChild("move")
                 .getChild("index");
 
-        Assertions.assertInstanceOf(ArgumentCommandNode.class, moveIndex);
-        IntegerArgumentType moveIndexType = (IntegerArgumentType) ((ArgumentCommandNode<?, ?>) moveIndex).getType();
-        Assertions.assertEquals(1, moveIndexType.getMinimum());
+        assertOneBasedIndex(moveIndex);
         assertHasChildren(moveIndex, "up", "down");
         assertExecutable(moveIndex.getChild("up"));
         assertExecutable(moveIndex.getChild("down"));
@@ -176,7 +184,7 @@ public class CommandRegistryTest {
     }
 
     @Test
-    public void adminRemoteSetAcceptsOneQuotedStringArgument() {
+    public void adminRemoteSetAcceptsOneQuotedStringArgument() throws CommandSyntaxException {
         CommandNode<CommandSourceStack> set = registeredInvsortCommand(Commands.CommandSelection.DEDICATED)
                 .getChild("admin")
                 .getChild("remote")
@@ -184,9 +192,7 @@ public class CommandRegistryTest {
 
         CommandNode<CommandSourceStack> url = set.getChild("url");
 
-        Assertions.assertInstanceOf(ArgumentCommandNode.class, url);
-        StringArgumentType argumentType = (StringArgumentType) ((ArgumentCommandNode<?, ?>) url).getType();
-        Assertions.assertEquals(StringArgumentType.StringType.QUOTABLE_PHRASE, argumentType.getType());
+        Assertions.assertEquals("https://example.com/config.json", parseArgument(url, "\"https://example.com/config.json\""));
         assertExecutable(url);
     }
 
@@ -197,9 +203,47 @@ public class CommandRegistryTest {
         Assertions.assertNotNull(invsort.getChild("admin"));
     }
 
+    //? if >= 26.4 {
+    @Test
+    public void playersCanSortAndOnlyOperatorsHaveAdminAccessByDefault() {
+        CommandNode<CommandSourceStack> invsort = registeredInvsortCommand(Commands.CommandSelection.DEDICATED);
+        CommandNode<CommandSourceStack> admin = invsort.getChild("admin");
+        CommandSourceStack player = new CommandSourceStack(CommandSource.NULL, Vec3.ZERO, Vec2.ZERO,
+                null, LevelBasedPermissionSet.ALL, Component.literal("Player"), null);
+        CommandSourceStack operator = player.withPermission(LevelBasedPermissionSet.GAMEMASTER);
+
+        Assertions.assertTrue(invsort.getChild("sort").canUse(player));
+        Assertions.assertFalse(admin.canUse(player));
+        Assertions.assertFalse(admin.getChild("reload").canUse(player));
+        Assertions.assertTrue(admin.canUse(operator));
+        Assertions.assertTrue(admin.getChild("reload").canUse(operator));
+    }
+
+    @Test
+    public void dedicatedCommandTreeInitializes() {
+        Assertions.assertDoesNotThrow(() -> new Commands(dispatcher -> CommandRegistry.register(
+                dispatcher, CommandBuildContext.simple(FeatureFlags.DEFAULT_FLAGS), Commands.CommandSelection.DEDICATED)));
+    }
+
+    //? if neoforge {
+    /*@Test
+    public void neoForgeChildPermissionExposesOnlyTheGrantedAdminCommand() {
+        CommandNode<CommandSourceStack> admin = registeredInvsortCommand(Commands.CommandSelection.DEDICATED).getChild("admin");
+        Permission granted = Permission.Atom.create(Identifier.fromNamespaceAndPath("inventorysorter", "command.admin.remote.show"));
+        CommandSourceStack player = new CommandSourceStack(CommandSource.NULL, Vec3.ZERO, Vec2.ZERO,
+                null, LevelBasedPermissionSet.ALL.union(granted::equals), Component.literal("Player"), null);
+
+        Assertions.assertTrue(admin.canUse(player));
+        Assertions.assertTrue(admin.getChild("remote").getChild("show").canUse(player));
+        Assertions.assertFalse(admin.getChild("reload").canUse(player));
+    }
+    *///?}
+    //?}
+
     private static CommandNode<CommandSourceStack> registeredInvsortCommand(Commands.CommandSelection selection) {
         CommandDispatcher<CommandSourceStack> dispatcher = new CommandDispatcher<>();
-        CommandBuildContext buildContext = CommandBuildContext.simple(RegistryAccess.EMPTY, FeatureFlags.DEFAULT_FLAGS);
+        CommandBuildContext buildContext = CommandBuildContext.simple(
+                /*? if < 26.4 {*/ /*RegistryAccess.EMPTY, *//*?}*/ FeatureFlags.DEFAULT_FLAGS);
 
         CommandRegistry.register(dispatcher, buildContext, selection);
 
@@ -213,6 +257,24 @@ public class CommandRegistryTest {
         assertHasChildren(command, "on", "off");
         assertExecutable(command.getChild("on"));
         assertExecutable(command.getChild("off"));
+    }
+
+    private static void assertOneBasedIndex(CommandNode<CommandSourceStack> node) throws CommandSyntaxException {
+        Assertions.assertEquals(1, parseArgument(node, "1"));
+        Assertions.assertThrows(CommandSyntaxException.class, () -> parseArgument(node, "0"));
+    }
+
+    private static Object parseArgument(CommandNode<CommandSourceStack> node, String input) throws CommandSyntaxException {
+        ArgumentCommandNode<?, ?> argument = Assertions.assertInstanceOf(ArgumentCommandNode.class, node);
+        StringReader reader = new StringReader(input);
+        //? if >= 26.4 {
+        var parser = Assertions.assertInstanceOf(SerializableArgument.ContextFree.class, SerializableArgument.unwrapOrThrow(argument.getType()));
+        //?} else {
+        /*var parser = argument.getType();
+        *///?}
+        Object value = parser.parse(reader);
+        Assertions.assertFalse(reader.canRead(), "Expected the argument to consume all input");
+        return value;
     }
 
     private static void assertExecutable(CommandNode<CommandSourceStack> command) {
