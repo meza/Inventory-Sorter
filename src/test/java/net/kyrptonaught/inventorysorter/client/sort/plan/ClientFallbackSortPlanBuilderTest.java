@@ -1,5 +1,6 @@
 package net.kyrptonaught.inventorysorter.client.sort.plan;
 
+import net.kyrptonaught.inventorysorter.client.TestSlot;
 import net.kyrptonaught.inventorysorter.client.sort.ClientSortScope;
 import net.kyrptonaught.inventorysorter.sort.SortType;
 import net.minecraft.SharedConstants;
@@ -10,7 +11,6 @@ import net.minecraft.server.Bootstrap;
 import net.minecraft.world.Container;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.inventory.ContainerInput;
-import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -152,17 +152,17 @@ class ClientFallbackSortPlanBuilderTest {
     private static ClientSortScope scope(Container layout, Container hotbar, Container compatibilitySlots) {
         List<ClientSortScope.ScopedSlot> layoutSlots = new ArrayList<>();
         for (int i = 0; i < layout.getContainerSize(); i++) {
-            layoutSlots.add(new ClientSortScope.ScopedSlot(10 + i, new Slot(layout, i, 0, 0)));
+            layoutSlots.add(new ClientSortScope.ScopedSlot(10 + i, new TestSlot(layout, i, 0, 0)));
         }
 
         List<ClientSortScope.ScopedSlot> hotbarSlots = new ArrayList<>();
         for (int i = 0; i < hotbar.getContainerSize(); i++) {
-            hotbarSlots.add(new ClientSortScope.ScopedSlot(20 + i, new Slot(hotbar, i, 0, 0)));
+            hotbarSlots.add(new ClientSortScope.ScopedSlot(20 + i, new TestSlot(hotbar, i, 0, 0)));
         }
 
         List<ClientSortScope.ScopedSlot> compatibilityBundleSlots = new ArrayList<>();
         for (int i = 0; i < compatibilitySlots.getContainerSize(); i++) {
-            compatibilityBundleSlots.add(new ClientSortScope.ScopedSlot(30 + i, new Slot(compatibilitySlots, i, 0, 0)));
+            compatibilityBundleSlots.add(new ClientSortScope.ScopedSlot(30 + i, new TestSlot(compatibilitySlots, i, 0, 0)));
         }
         return new ClientSortScope(4, layoutSlots, hotbarSlots, compatibilityBundleSlots);
     }

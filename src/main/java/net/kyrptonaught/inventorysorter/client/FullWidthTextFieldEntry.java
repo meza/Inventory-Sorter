@@ -57,10 +57,13 @@ public abstract class FullWidthTextFieldEntry<T> extends TooltipListEntry<T> {
         this.defaultValue = defaultValue;
         this.original = original;
         this.textFieldWidget = new EditBox(Minecraft.getInstance().font, 0, 0, 148, 18, Component.empty()) {
-            public void extractWidgetRenderState(@NonNull GuiGraphicsExtractor graphics, int int_1, int int_2, float float_1) {
+            @Override
+            //~ if < 26.4 'graphics)' -> 'graphics, int mouseX, int mouseY, float delta)'
+            public void extractWidgetRenderState(@NonNull GuiGraphicsExtractor graphics) {
                 this.setFocused(FullWidthTextFieldEntry.this.isSelected && FullWidthTextFieldEntry.this.getFocused() == this);
                 FullWidthTextFieldEntry.this.textFieldPreRender(this);
-                super.extractWidgetRenderState(graphics, int_1, int_2, float_1);
+                //~ if < 26.4 '(graphics)' -> '(graphics, mouseX, mouseY, delta)'
+                super.extractWidgetRenderState(graphics);
             }
 
             public void insertText(@NonNull String string_1) {
@@ -102,8 +105,10 @@ public abstract class FullWidthTextFieldEntry<T> extends TooltipListEntry<T> {
         this.isSelected = isSelected;
     }
 
-    public void extractRenderState(GuiGraphicsExtractor graphics, int index, int y, int x, int entryWidth, int entryHeight, int mouseX, int mouseY, boolean isHovered, float delta) {
-        super.extractRenderState(graphics, index, y, x, entryWidth, entryHeight, mouseX, mouseY, isHovered, delta);
+    //~ if < 26.4 'boolean isHovered)' -> 'int mouseX, int mouseY, boolean isHovered, float delta)'
+    public void extractRenderState(GuiGraphicsExtractor graphics, int index, int y, int x, int entryWidth, int entryHeight, boolean isHovered) {
+        //~ if < 26.4 'entryHeight, isHovered)' -> 'entryHeight, mouseX, mouseY, isHovered, delta)'
+        super.extractRenderState(graphics, index, y, x, entryWidth, entryHeight, isHovered);
         this.resetButton.active = this.isEditable() && this.getDefaultValue().isPresent() && !this.isMatchDefault(this.textFieldWidget.getValue());
         this.resetButton.setY(y);
         this.textFieldWidget.setEditable(this.isEditable());
@@ -120,8 +125,10 @@ public abstract class FullWidthTextFieldEntry<T> extends TooltipListEntry<T> {
         }
 
         setTextFieldWidth(this.textFieldWidget, entryWidth - resetButtonWidth - 2 * TEXT_FIELD_PADDING);
-        this.resetButton.extractRenderState(graphics, mouseX, mouseY, delta);
-        this.textFieldWidget.extractRenderState(graphics, mouseX, mouseY, delta);
+        //~ if < 26.4 '(graphics)' -> '(graphics, mouseX, mouseY, delta)'
+        this.resetButton.extractRenderState(graphics);
+        //~ if < 26.4 '(graphics)' -> '(graphics, mouseX, mouseY, delta)'
+        this.textFieldWidget.extractRenderState(graphics);
     }
 
     protected boolean isMatchDefault(String text) {

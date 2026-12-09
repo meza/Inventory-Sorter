@@ -3,7 +3,7 @@ package net.kyrptonaught.inventorysorter.commands;
 import net.kyrptonaught.inventorysorter.compat.ServerComponent;
 
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.StringArgumentType;
+import net.minecraft.commands.arguments.StringArgument;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import net.kyrptonaught.inventorysorter.screen.TargetedInventoryResolver;
@@ -27,9 +27,7 @@ public class AdminCommands {
                     This way, the admin command still shows up for people who only have a single admin command
                     permission, but they can't access the other commands.
                  */
-                .requires(CommandPermission.hasAny(CommandRegistry.ADMIN_CHILD_PERMISSIONS)
-                                .or(CommandPermission.require(CommandRegistry.ADMIN, 2))
-                );
+                .requires(CommandPermission.requireAny(CommandRegistry.ADMIN, 2, CommandRegistry.ADMIN_CHILD_PERMISSIONS));
 
         dispatcher.register(rootCommand.then(admin.then(
                 Commands.literal("nosort")
@@ -82,7 +80,7 @@ public class AdminCommands {
         dispatcher.register(rootCommand.then(admin.then(
                 Commands.literal("remote")
                         .then(Commands.literal("set")
-                                .then(Commands.argument("url", StringArgumentType.string())
+                                .then(Commands.argument("url", StringArgument.string())
                                         .requires(CommandPermission.require(CommandRegistry.ADMIN_REMOTE_SET, 2))
                                         .executes(AdminCommands::remoteSet))
                         ))));
@@ -224,7 +222,7 @@ public class AdminCommands {
     }
 
     public static int remoteSet(CommandContext<CommandSourceStack> commandContext) {
-        String url = StringArgumentType.getString(commandContext, "url");
+        String url = StringArgument.getString(commandContext, "url");
         NewConfigOptions config = getConfig();
         config.customCompatibilityListDownloadUrl = url;
         config.save();

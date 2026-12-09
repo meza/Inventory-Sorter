@@ -17,11 +17,15 @@ import net.kyrptonaught.inventorysorter.client.sort.ClientSorts;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+//? if >= 26.4 {
+import net.minecraft.client.gui.GuiPipeline;
+//?} else {
+/*import net.minecraft.client.renderer.RenderPipelines;
+*///?}
 import net.minecraft.client.gui.components.ImageButton;
 import net.minecraft.client.gui.components.WidgetSprites;
 import net.minecraft.client.gui.components.toasts.SystemToast;
 import net.minecraft.client.input.InputWithModifiers;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
@@ -92,12 +96,28 @@ public class SortButtonWidget extends ImageButton {
     }
 
     @Override
-    public void extractContents(@NonNull GuiGraphicsExtractor context, int mouseX, int mouseY, float deltaTicks) {
+    public void extractContents(@NonNull GuiGraphicsExtractor context
+            /*? if < 26.4 {*/ /*, int mouseX, int mouseY, float deltaTicks*//*?}*/) {
+        //? if >= 26.4 {
+        int mouseX = context.mouseX();
+        int mouseY = context.mouseY();
+        //?}
         if (!this.visible) return;
         Identifier identifier = TEXTURES.get(true, isHovered());
-        context.blit(RenderPipelines.GUI_TEXTURED, identifier, getX(), getY(), 0, 0, BUTTON_WIDTH, BUTTON_HEIGHT, TEXTURE_WIDTH, TEXTURE_HEIGHT, TEXTURE_WIDTH, TEXTURE_HEIGHT);
+        context.blit(/*? if >= 26.4 {*/GuiPipeline.TEXTURED/*?} else {*//*RenderPipelines.GUI_TEXTURED*//*?}*/,
+                identifier, getX(), getY(), 0, 0, BUTTON_WIDTH, BUTTON_HEIGHT, TEXTURE_WIDTH, TEXTURE_HEIGHT, TEXTURE_WIDTH, TEXTURE_HEIGHT);
         this.renderTooltip(context, mouseX, mouseY);
     }
+
+    //? if < 26.4 {
+    /*public boolean isVisible() {
+        return this.visible;
+    }
+
+    public void setVisible(boolean visible) {
+        this.visible = visible;
+    }
+    *///?}
 
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double verticalAmount, double horizontalAmount) {
@@ -126,7 +146,13 @@ public class SortButtonWidget extends ImageButton {
     }
 
     public static boolean scrollIfHovered(SortButtonWidget button, double x, double y, double verticalAmount, double horizontalAmount) {
-        if (button == null || !button.visible || !button.isMouseOver(x, y)) {
+        if (button == null || !button.isVisible()
+                //? if >= 26.4 {
+                || !button.isActive() || !button.areCoordinatesInRectangle(x, y)
+                //?} else {
+                /*|| !button.isMouseOver(x, y)
+                *///?}
+        ) {
             return false;
         }
 

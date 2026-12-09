@@ -3,8 +3,8 @@ package net.kyrptonaught.inventorysorter.commands;
 import net.kyrptonaught.inventorysorter.compat.ServerComponent;
 
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.IntegerArgumentType;
-import com.mojang.brigadier.arguments.StringArgumentType;
+import net.minecraft.commands.arguments.IntegerArgument;
+import net.minecraft.commands.arguments.StringArgument;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import net.kyrptonaught.inventorysorter.sort.SortPriorityPosition;
@@ -27,10 +27,10 @@ public class SortPriorityRulesCommand {
                 .then(Commands.literal("list")
                         .executes(SortPriorityRulesCommand::list))
                 .then(Commands.literal("remove")
-                        .then(Commands.argument("index", IntegerArgumentType.integer(1))
+                        .then(Commands.argument("index", IntegerArgument.integer(1))
                                 .executes(SortPriorityRulesCommand::remove)))
                 .then(Commands.literal("move")
-                        .then(Commands.argument("index", IntegerArgumentType.integer(1))
+                        .then(Commands.argument("index", IntegerArgument.integer(1))
                                 .then(Commands.literal("up")
                                         .executes(context -> move(context, MoveDirection.UP)))
                                 .then(Commands.literal("down")
@@ -41,13 +41,13 @@ public class SortPriorityRulesCommand {
         for (SortPriorityPosition position : SortPriorityPosition.values()) {
             priority.then(Commands.literal("add")
                     .then(Commands.literal(position.configValue())
-                            .then(Commands.argument("match", StringArgumentType.greedyString())
+                            .then(Commands.argument("match", StringArgument.greedyString())
                                     .executes(context -> add(context, position)))));
             priority.then(Commands.literal("set")
-                    .then(Commands.argument("index", IntegerArgumentType.integer(1))
+                    .then(Commands.argument("index", IntegerArgument.integer(1))
                             .then(Commands.literal(position.configValue())
                                     .executes(context -> setPosition(context, position))
-                                    .then(Commands.argument("match", StringArgumentType.greedyString())
+                                    .then(Commands.argument("match", StringArgument.greedyString())
                                             .executes(context -> set(context, position))))));
         }
 
@@ -97,22 +97,22 @@ public class SortPriorityRulesCommand {
     }
 
     private static int set(CommandContext<CommandSourceStack> context, SortPriorityPosition position) {
-        int index = IntegerArgumentType.getInteger(context, "index");
+        int index = IntegerArgument.getInteger(context, "index");
         return updateRules(context, rules -> setRule(rules, index, parseRule(context, position)), "inventorysorter.cmd.priority.set.success");
     }
 
     private static int setPosition(CommandContext<CommandSourceStack> context, SortPriorityPosition position) {
-        int index = IntegerArgumentType.getInteger(context, "index");
+        int index = IntegerArgument.getInteger(context, "index");
         return updateRules(context, rules -> setRulePosition(rules, index, position), "inventorysorter.cmd.priority.set.success");
     }
 
     private static int remove(CommandContext<CommandSourceStack> context) {
-        int index = IntegerArgumentType.getInteger(context, "index");
+        int index = IntegerArgument.getInteger(context, "index");
         return updateRules(context, rules -> removeRule(rules, index), "inventorysorter.cmd.priority.remove.success");
     }
 
     private static int move(CommandContext<CommandSourceStack> context, MoveDirection direction) {
-        int index = IntegerArgumentType.getInteger(context, "index");
+        int index = IntegerArgument.getInteger(context, "index");
         return updateRules(context, rules -> moveRule(rules, index, direction), "inventorysorter.cmd.priority.move.success");
     }
 
@@ -167,7 +167,7 @@ public class SortPriorityRulesCommand {
     }
 
     private static SortPriorityRuleSetting parseRule(CommandContext<CommandSourceStack> context, SortPriorityPosition position) {
-        String match = StringArgumentType.getString(context, "match").trim();
+        String match = StringArgument.getString(context, "match").trim();
         if (match.isBlank()) {
             throw new IllegalArgumentException("Match expression cannot be blank");
         }
