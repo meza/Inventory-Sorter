@@ -1,5 +1,6 @@
 package net.kyrptonaught.inventorysorter.client.sort;
 
+import net.kyrptonaught.inventorysorter.client.TestSlot;
 import net.kyrptonaught.inventorysorter.SortTarget;
 import net.minecraft.world.Container;
 import net.minecraft.world.SimpleContainer;
@@ -197,7 +198,7 @@ public class ClientSortScopeTest {
 
     private static void addSlots(TestMenu menu, Container container, int startSlot, int count) {
         for (int i = 0; i < count; i++) {
-            menu.add(new Slot(container, startSlot + i, 0, 0));
+            menu.add(new TestSlot(container, startSlot + i, 0, 0));
         }
     }
 
@@ -221,7 +222,7 @@ public class ClientSortScopeTest {
         }
     }
 
-    private static class InactiveSlot extends Slot {
+    private static class InactiveSlot extends TestSlot {
         private InactiveSlot(Container container, int slot) {
             super(container, slot, 0, 0);
         }
@@ -232,7 +233,7 @@ public class ClientSortScopeTest {
         }
     }
 
-    private static class FakeSlot extends Slot {
+    private static class FakeSlot extends TestSlot {
         private FakeSlot(Container container, int slot) {
             super(container, slot, 0, 0);
         }
@@ -243,7 +244,7 @@ public class ClientSortScopeTest {
         }
     }
 
-    private static class NonModifiableSlot extends Slot {
+    private static class NonModifiableSlot extends TestSlot {
         private NonModifiableSlot(Container container, int slot) {
             super(container, slot, 0, 0);
         }

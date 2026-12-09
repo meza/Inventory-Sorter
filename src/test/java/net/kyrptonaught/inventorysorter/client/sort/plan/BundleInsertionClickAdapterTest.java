@@ -1,5 +1,6 @@
 package net.kyrptonaught.inventorysorter.client.sort.plan;
 
+import net.kyrptonaught.inventorysorter.client.TestSlot;
 import net.kyrptonaught.inventorysorter.client.sort.ClientSortScope;
 import net.kyrptonaught.inventorysorter.sort.bundle.BundleInsertionLayoutPass;
 import net.minecraft.SharedConstants;
@@ -9,7 +10,6 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.server.Bootstrap;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.inventory.ContainerInput;
-import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -80,10 +80,10 @@ class BundleInsertionClickAdapterTest {
         return new ClientSortScope(
                 4,
                 List.of(
-                        new ClientSortScope.ScopedSlot(10, new Slot(layout, 0, 0, 0)),
-                        new ClientSortScope.ScopedSlot(11, new Slot(layout, 1, 0, 0))
+                        new ClientSortScope.ScopedSlot(10, new TestSlot(layout, 0, 0, 0)),
+                        new ClientSortScope.ScopedSlot(11, new TestSlot(layout, 1, 0, 0))
                 ),
-                List.of(new ClientSortScope.ScopedSlot(20, new Slot(hotbar, 0, 0, 0))),
+                List.of(new ClientSortScope.ScopedSlot(20, new TestSlot(hotbar, 0, 0, 0))),
                 List.of()
         );
     }

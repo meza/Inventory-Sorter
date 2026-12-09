@@ -10,17 +10,22 @@ import net.kyrptonaught.inventorysorter.sort.SortType;
 import net.kyrptonaught.inventorysorter.e2e.TestUtils.Scenario;
 import net.kyrptonaught.inventorysorter.network.SortSettings;
 import net.kyrptonaught.inventorysorter.platform.PlatformServices;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.inventory.ContainerInput;
+import net.minecraft.world.inventory.PlayerEnderChestContainer;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.ChestBlockEntity;
 
 import java.util.List;
 import java.util.Map;
+import java.util.stream.IntStream;
 
 import static net.kyrptonaught.inventorysorter.e2e.TestUtils.assertContents;
 import static net.kyrptonaught.inventorysorter.e2e.TestUtils.setUpScene;
@@ -78,6 +83,50 @@ public class SortPriorityRuleTests {
                 1, new ItemStack(Items.DIAMOND),
                 2, new ItemStack(Items.DYED_SHULKER_BOX.white())
         ));
+        ctx.succeed();
+    }
+
+    //? if fabric
+    @GameTest
+    public void testShulkerPrioritySortsNamedBoxesBeforeUnnamedBoxesAndOtherItems(GameTestHelper ctx) {
+        ServerPlayer player = TestUtils.createMockServerPlayer(ctx, false);
+        PlayerEnderChestContainer enderChest = player.getEnderChestInventory();
+        Map.of(
+                0, new ItemStack(Items.DIAMOND),
+                2, namedShulkerBox("[07]"),
+                4, new ItemStack(Items.SHULKER_BOX),
+                6, namedShulkerBox("[04]"),
+                8, namedShulkerBox("[02]"),
+                10, new ItemStack(Items.APPLE),
+                13, namedShulkerBox("[06]"),
+                16, new ItemStack(Items.DYED_SHULKER_BOX.white()),
+                20, namedShulkerBox("[03]"),
+                26, namedShulkerBox("[05]")
+        ).forEach(enderChest::setItem);
+
+        BlockPos chestPosition = BlockPos.ZERO;
+        ctx.setBlock(chestPosition, Blocks.ENDER_CHEST.defaultBlockState());
+        BlockPos absoluteChestPosition = ctx.absolutePos(chestPosition);
+        player.snapTo(absoluteChestPosition.getX() + 2.5, absoluteChestPosition.getY(),
+                absoluteChestPosition.getZ() + 2.5, player.getYRot(), player.getXRot());
+        ctx.useBlock(chestPosition, player);
+
+        PlatformServices.PLAYER_DATA.setSortSettings(player, SortSettings.DEFAULT);
+        runCommand(player, "/invsort priority add first #minecraft:shulker_boxes");
+        int emptyChestSlot = 1;
+        ctx.assertTrue(player.containerMenu.getSlot(emptyChestSlot).container == enderChest,
+                Component.literal("The player should have the Ender Chest open"));
+        player.containerMenu.clicked(emptyChestSlot, 0, ContainerInput.PICKUP_ALL, player);
+
+        List<String> expectedNames = List.of("[02]", "[03]", "[04]", "[05]", "[06]", "[07]",
+                "Shulker Box", "White Shulker Box", "Apple", "Diamond");
+        List<String> actualNames = IntStream.range(0, expectedNames.size())
+                .mapToObj(slot -> enderChest.getItem(slot).getHoverName().getString())
+                .toList();
+        ctx.assertValueEqual(actualNames, expectedNames, Component.literal("Ender Chest item order"));
+        ctx.assertTrue(IntStream.range(expectedNames.size(), enderChest.getContainerSize())
+                        .mapToObj(enderChest::getItem).allMatch(ItemStack::isEmpty),
+                Component.literal("Slots after the sorted items should be empty"));
         ctx.succeed();
     }
 
@@ -449,6 +498,12 @@ public class SortPriorityRuleTests {
     private static ItemStack namedStack(Item item, String name) {
         ItemStack stack = new ItemStack(item);
         stack.set(DataComponents.ITEM_NAME, Component.literal(name));
+        return stack;
+    }
+
+    private static ItemStack namedShulkerBox(String name) {
+        ItemStack stack = new ItemStack(Items.SHULKER_BOX);
+        stack.set(DataComponents.CUSTOM_NAME, Component.literal(name));
         return stack;
     }
 

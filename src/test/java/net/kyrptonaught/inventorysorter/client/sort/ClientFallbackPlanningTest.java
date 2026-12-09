@@ -1,5 +1,6 @@
 package net.kyrptonaught.inventorysorter.client.sort;
 
+import net.kyrptonaught.inventorysorter.client.TestSlot;
 import net.kyrptonaught.inventorysorter.client.sort.plan.ClientSortClickPlanner;
 import net.kyrptonaught.inventorysorter.client.sort.plan.ClientFallbackSortPlanBuilder;
 import net.kyrptonaught.inventorysorter.client.sort.plan.PlannedContainerClick;
@@ -402,7 +403,7 @@ public class ClientFallbackPlanningTest {
 
     private static void addSlots(TestMenu menu, Container container, int count) {
         for (int i = 0; i < count; i++) {
-            menu.add(new Slot(container, i, 0, 0));
+            menu.add(new TestSlot(container, i, 0, 0));
         }
     }
 
