@@ -1,4 +1,7 @@
 {
+  "inventorysorter.sortButton.chat.hidden": "Du hast den Button für das %s-Inventar ausgeblendet.",
+  "inventorysorter.sortButton.chat.undo": "[Rückgängig]",
+  "inventorysorter.sortButton.chat.restored": "Der Button für das %s-Inventar wurde wiederhergestellt.",
   "inventorysorter.sortButton.chat.reopen": "Öffne das Inventar erneut, um es anzuzeigen.",
   "inventorysorter.discord": "Discord",
   "key.category.inventorysorter.main": "Inventory Sorter",
@@ -6,7 +9,7 @@
   "inventorysorter.key.config": "Einstellungen öffnen",
   "inventorysorter.key.modifier": "Modifikation-Taste (zum Verstecken/Umschalten)",
   "modmenu.descriptionTranslation.inventorysorter": "Sortiert dein Inventar mit einem Klick!",
-  "inventorysorter.warning.missing-server": "Keine serverseitige Unterstützung erkannt.\nSortieren wird in diesem Fall client-seitig ausgeführt. Die Installation von Inventory Sorter auf dem Server wird für eine schnellere und zuverlässigere Sortierung empfohlen.",
+  "inventorysorter.warning.missing-server": "Keine serverseitige Unterstützung erkannt.\nSortieren wird in diesem Fall Client-seitig ausgeführt. Die Installation von Inventory Sorter auf dem Server wird für eine schnellere und zuverlässigere Sortierung empfohlen.",
   "inventorysorter.toggle.enabled": "An",
   "inventorysorter.toggle.disabled": "Aus",
   "inventorysorter.toggle.yes": "Ja",
