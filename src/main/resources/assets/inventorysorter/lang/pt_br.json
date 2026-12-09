@@ -5,7 +5,7 @@
   "inventorysorter.key.config": "Configurações",
   "inventorysorter.key.modifier": "Tecla modificadora (para ocultar/mudar)",
   "modmenu.descriptionTranslation.inventorysorter": "Classifica seu inventário com o clique de um botão!",
-  "inventorysorter.warning.missing-server": "Suporte do servidor não detectado.\nOrdenação usará um retornar ao cliente-side aqui. Instalar Inventory Sorting é recomendado para uma ordenação mais rápida e mais confiável.",
+  "inventorysorter.warning.missing-server": "Suporte do servidor não detectado.\nOrdenação usará um retornar ao lado do cliente aqui. Instalar limpeza de inventário é recomendado para uma ordenação mais rápida e mais confiável.",
   "inventorysorter.toggle.enabled": "Ativado",
   "inventorysorter.toggle.disabled": "Desativado",
   "inventorysorter.toggle.yes": "Sim",

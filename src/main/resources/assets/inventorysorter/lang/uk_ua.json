@@ -40,6 +40,7 @@
   "inventorysorter.config.scrollbehaviour.disabled.tooltip": "Прокручування над кнопкою сортування не змінюватиме метод сортування",
   "inventorysorter.config.separateButton": "Кнопка сортування в інвентарі гравця",
   "inventorysorter.config.separateButton.tooltip": "Показати окрему кнопку сортування в інвентарі гравця",
+  "inventorysorter.config.allowPlayerInventorySorting": "Дозволити сортування інвентарю гравця",
   "inventorysorter.config.sortType": "Метод сортування",
   "inventorysorter.config.showTooltip": "Підказка до кнопки сортування",
   "inventorysorter.config.showTooltip.tooltip": "Підказка показує тип сортування при наведенні на кнопку сортування",
